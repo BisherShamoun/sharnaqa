@@ -11,3 +11,322 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+
+// ==================== ENUMS ====================
+
+enum Role {
+  PARENT
+  ADMIN
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+  EXPIRED
+}
+
+enum BoxStatus {
+  PREPARING
+  SHIPPED
+  DELIVERED
+  RETURNED
+}
+
+enum SizeExchangeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+enum ClothingStatus {
+  AVAILABLE
+  IN_BOX
+  RENTED
+  SOLD
+  CLEANING
+  DAMAGED
+}
+
+enum CleaningStatus {
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+enum TradeInStatus {
+  PENDING
+  INSPECTING
+  APPROVED
+  REJECTED
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum RentalStatus {
+  PENDING
+  ACTIVE
+  RETURNED
+  OVERDUE
+  CANCELLED
+}
+
+enum WalletTransactionType {
+  CREDIT 
+  DEBIT  
+}
+
+enum ReferenceType {
+  SUBSCRIPTION
+  PURCHASE
+  RENTAL
+  TRADE_IN
+}
+
+// ==================== MODELS ====================
+
+model User {
+  id            Int      @id @default(autoincrement())
+  name          String
+  email         String   @unique
+  password      String   
+  phone         String   @unique
+  address       String?
+  walletBalance Decimal  @default(0.00)
+  role          Role     @default(PARENT)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  children           Child[]
+  subscriptions      Subscription[]
+  rentals            Rental[]
+  purchases          Purchase[]
+  tradeIns           TradeIn[]
+  payments           Payment[]
+  walletTransactions WalletTransaction[]
+
+}
+
+model Child {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  name       String
+  birthDate  DateTime @db.Date
+  height     Float    
+  stylePrefs Json?    
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscriptions Subscription[]
+
+  @@index([userId])
+}
+
+model SubscriptionPlan {
+  id           Int     @id @default(autoincrement())
+  name         String  @unique
+  monthlyPrice Decimal @db.Decimal(10, 2)
+  itemsCount   Int
+
+  subscriptions Subscription[]
+
+}
+
+model Subscription {
+  id        Int                @id @default(autoincrement())
+  userId    Int
+  childId   Int
+  planId    Int
+  status    SubscriptionStatus @default(ACTIVE)
+  startDate DateTime           @db.Date
+  endDate   DateTime           @db.Date
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  // Relations
+  user          User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  child         Child            @relation(fields: [childId], references: [id], onDelete: Restrict)
+  plan          SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  clothingBoxes ClothingBox[]
+  sizeExchanges SizeExchange[]
+
+  @@index([userId, status])
+  @@index([childId])
+}
+
+model ClothingBox {
+  id             Int       @id @default(autoincrement())
+  subscriptionId Int
+  shippedAt      DateTime?
+  returnedAt     DateTime?
+  status         BoxStatus @default(PREPARING)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  // Relations
+  subscription     Subscription   @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  boxItems         BoxItem[]
+  exchangedFromBox SizeExchange[] @relation("OldBox")
+  exchangedToBox   SizeExchange[] @relation("NewBox")
+
+  @@index([subscriptionId, status])
+}
+
+model BoxItem {
+  id             Int @id @default(autoincrement())
+  boxId          Int
+  clothingItemId Int
+
+  // Relations
+  box          ClothingBox  @relation(fields: [boxId], references: [id], onDelete: Cascade)
+  clothingItem ClothingItem @relation(fields: [clothingItemId], references: [id], onDelete: Restrict)
+
+  @@unique([boxId, clothingItemId]) 
+}
+
+model SizeExchange {
+  id             Int                @id @default(autoincrement())
+  subscriptionId Int
+  oldBoxId       Int
+  newBoxId       Int?              
+  reason         String
+  status         SizeExchangeStatus @default(PENDING)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  // Relations
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  oldBox       ClothingBox  @relation("OldBox", fields: [oldBoxId], references: [id], onDelete: Restrict)
+  newBox       ClothingBox? @relation("NewBox", fields: [newBoxId], references: [id], onDelete: Restrict)
+
+  @@index([subscriptionId, status])
+}
+
+model ClothingItem {
+  id              Int            @id @default(autoincrement())
+  name            String
+  category        String         
+  size            String         
+  condition       String         
+  salePrice       Decimal        @db.Decimal(10, 2)
+  rentPrice       Decimal        @db.Decimal(10, 2)
+  status          ClothingStatus @default(AVAILABLE)
+  sourceTradeInId Int?           
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  // Relations
+  sourceTradeIn   TradeIn?         @relation(fields: [sourceTradeInId], references: [id], onDelete: SetNull)
+  boxItems        BoxItem[]
+  cleaningRecords CleaningRecord[]
+  purchases       Purchase[]
+  rentals         Rental[]
+
+  @@index([status, category, size])
+}
+
+model CleaningRecord {
+  id             Int            @id @default(autoincrement())
+  clothingItemId Int
+  method         String       
+  cleanedAt      DateTime       @default(now())
+  status         CleaningStatus @default(COMPLETED)
+
+  // Relations
+  clothingItem ClothingItem @relation(fields: [clothingItemId], references: [id], onDelete: Cascade)
+
+  @@index([clothingItemId])
+}
+
+model TradeIn {
+  id          Int           @id @default(autoincrement())
+  userId      Int
+  description String
+  creditValue Decimal       @default(0.00) @db.Decimal(10, 2)
+  status      TradeInStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  // Relations
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clothingItems ClothingItem[] 
+
+  @@index([userId, status])
+}
+
+model Purchase {
+  id             Int         @id @default(autoincrement())
+  userId         Int
+  clothingItemId Int
+  price          Decimal     @db.Decimal(10, 2)
+  status         OrderStatus @default(PENDING)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  // Relations
+  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  clothingItem ClothingItem @relation(fields: [clothingItemId], references: [id], onDelete: Restrict)
+
+  @@index([userId, status])
+}
+
+model Rental {
+  id             Int          @id @default(autoincrement())
+  userId         Int
+  clothingItemId Int
+  startDate      DateTime     @db.Date
+  endDate        DateTime     @db.Date
+  price          Decimal      @db.Decimal(10, 2)
+  status         RentalStatus @default(PENDING)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  // Relations
+  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  clothingItem ClothingItem @relation(fields: [clothingItemId], references: [id], onDelete: Restrict)
+
+  @@index([userId, status])
+  @@index([clothingItemId, startDate, endDate])
+}
+
+model Payment {
+  id      Int           @id @default(autoincrement())
+  userId  Int
+  amount  Decimal       @db.Decimal(10, 2)
+  type    String        
+  refType ReferenceType 
+  refId   Int           
+  paidAt  DateTime      @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([refType, refId])
+}
+
+model WalletTransaction {
+  id           Int                   @id @default(autoincrement())
+  userId       Int
+  amount       Decimal               @db.Decimal(10, 2)
+  type         WalletTransactionType 
+  refType      ReferenceType         
+  refId        Int
+  transactedAt DateTime              @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([refType, refId])
+}
