@@ -254,4 +254,66 @@ flowchart LR
 
 
 
+# Ma Kبرت - Backend
+
+## Project Overview
+Description of the project.
+
+## Technology Stack
+NestJS, Prisma, PostgreSQL.
+
+## System Architecture
+[Architecture Diagram]
+
+## Database Design
+[ERD Diagram]
+
+## Use Case Diagram
+[Use Case Diagram]
+
+## Project Structure
+[Folder Structure]
+
+## Installation
+[Setup Instructions]
+
+
+
+
+
+
+## System Architecture
+
+```mermaid
+flowchart TB
+    Client["Flutter / Web Client"]
+
+    subgraph API["NestJS Backend"]
+        direction TB
+
+        API_LAYER["API Layer"]
+        AUTH["Authentication & Authorization"]
+
+        subgraph MODULES["Business Modules"]
+            direction LR
+            USERS["Users & Children"]
+            CATALOG["Catalog & Inventory"]
+            SUBS["Subscriptions & Boxes"]
+            SALES["Orders & Rentals"]
+            TRADE["Trade-in & Credits"]
+        end
+
+        SERVICES["Business Logic Services"]
+        PRISMA["Prisma ORM"]
+    end
+
+    DB[("PostgreSQL Database")]
+
+    Client --> API_LAYER
+    API_LAYER --> AUTH
+    AUTH --> MODULES
+    MODULES --> SERVICES
+    SERVICES --> PRISMA
+    PRISMA --> DB
+```
 
