@@ -67,33 +67,19 @@ src/
 
 ## Entity Relationship Diagram (ERD)
 
+## 🗄️ Database Schema (ERD)
+
 ```mermaid
 erDiagram
-    USER ||--o{ CHILD : has
-    USER ||--o{ SUBSCRIPTION : owns
-    CHILD ||--o{ SUBSCRIPTION : receives
-    SUBSCRIPTION_PLAN ||--o{ SUBSCRIPTION : uses
-    SUBSCRIPTION ||--o{ CLOTHING_BOX : generates
-    CLOTHING_BOX ||--o{ BOX_ITEM : contains
-    CLOTHING_ITEM ||--o{ BOX_ITEM : included_in
-    CHILD ||--o{ SIZE_EXCHANGE : requests
-    CLOTHING_ITEM ||--o{ SIZE_EXCHANGE : old_item
-    CLOTHING_ITEM ||--o{ SIZE_EXCHANGE : new_item
-    USER ||--o{ PURCHASE : makes
-    CLOTHING_ITEM ||--o{ PURCHASE : sold
-    USER ||--o{ RENTAL : makes
-    CLOTHING_ITEM ||--o{ RENTAL : rented
-    USER ||--o{ TRADE_IN : submits
-    USER ||--o{ CREDIT : owns
-    CLOTHING_ITEM ||--o{ CLEANING_RECORD : receives
-    USER ||--o{ PAYMENT : makes
-
     USER {
         int id PK
         string name
         string email
-        string password
         string phone
+        string address
+        string password
+        decimal walletBalance
+        enum role
     }
 
     CHILD {
@@ -102,14 +88,14 @@ erDiagram
         string name
         date birthDate
         float height
-        string size
+        json stylePrefs
     }
 
     SUBSCRIPTION_PLAN {
         int id PK
         string name
         decimal monthlyPrice
-        int itemsPerBox
+        int itemsCount
     }
 
     SUBSCRIPTION {
@@ -117,7 +103,7 @@ erDiagram
         int userId FK
         int childId FK
         int planId FK
-        string status
+        enum status
         date startDate
         date endDate
     }
@@ -125,16 +111,18 @@ erDiagram
     CLOTHING_BOX {
         int id PK
         int subscriptionId FK
-        string status
+        datetime shippedAt
+        datetime returnedAt
+        enum status
     }
 
-    CLOTHING_ITEM {
+    SIZE_EXCHANGE {
         int id PK
-        string name
-        string category
-        string size
-        string condition
-        string status
+        int subscriptionId FK
+        int oldBoxId FK
+        int newBoxId FK
+        string reason
+        enum status
     }
 
     BOX_ITEM {
@@ -143,20 +131,24 @@ erDiagram
         int clothingItemId FK
     }
 
-    SIZE_EXCHANGE {
+    CLOTHING_ITEM {
         int id PK
-        int childId FK
-        int oldItemId FK
-        int newItemId FK
-        string status
+        string name
+        string category
+        string size
+        string condition
+        decimal salePrice
+        decimal rentPrice
+        enum status
+        int sourceTradeInId FK
     }
 
-    PURCHASE {
+    CLEANING_RECORD {
         int id PK
-        int userId FK
         int clothingItemId FK
-        decimal price
-        string status
+        string method
+        datetime cleanedAt
+        enum status
     }
 
     RENTAL {
@@ -165,38 +157,68 @@ erDiagram
         int clothingItemId FK
         date startDate
         date endDate
-        string status
+        decimal price
+        enum status
+    }
+
+    PURCHASE {
+        int id PK
+        int userId FK
+        int clothingItemId FK
+        decimal price
+        enum status
     }
 
     TRADE_IN {
         int id PK
         int userId FK
+        string description
         decimal creditValue
-        string status
-    }
-
-    CREDIT {
-        int id PK
-        int userId FK
-        decimal amount
-        string type
-    }
-
-    CLEANING_RECORD {
-        int id PK
-        int clothingItemId FK
-        date cleaningDate
-        string status
+        enum status
     }
 
     PAYMENT {
         int id PK
         int userId FK
         decimal amount
-        string status
+        enum type
+        string refType
+        int refId
+        datetime paidAt
     }
-```
 
+    WALLET_TRANSACTION {
+        int id PK
+        int userId FK
+        decimal amount
+        enum type
+        string refType
+        int refId
+        datetime transactedAt
+    }
+
+    USER ||--o{ CHILD : "has"
+    USER ||--o{ SUBSCRIPTION : "owns"
+    USER ||--o{ RENTAL : "rents"
+    USER ||--o{ PURCHASE : "buys"
+    USER ||--o{ TRADE_IN : "sells"
+    USER ||--o{ PAYMENT : "pays"
+    USER ||--o{ WALLET_TRANSACTION : "records"
+
+    CHILD ||--o{ SUBSCRIPTION : "for"
+    SUBSCRIPTION_PLAN ||--o{ SUBSCRIPTION : "defines"
+
+    SUBSCRIPTION ||--o{ CLOTHING_BOX : "generates"
+    SUBSCRIPTION ||--o{ SIZE_EXCHANGE : "requests"
+
+    CLOTHING_BOX ||--o{ BOX_ITEM : "contains"
+    CLOTHING_ITEM ||--o{ BOX_ITEM : "included_in"
+
+    TRADE_IN ||--o{ CLOTHING_ITEM : "becomes"
+    CLOTHING_ITEM ||--o{ CLEANING_RECORD : "sanitized"
+    CLOTHING_ITEM ||--o{ RENTAL : "rented_in"
+    CLOTHING_ITEM ||--o{ PURCHASE : "sold_in"
+```
 
 
 
