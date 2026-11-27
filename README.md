@@ -1,5 +1,8 @@
+
+## Project Structure
+
+```text
 src/
-│
 ├── main.ts
 ├── app.module.ts
 │
@@ -55,6 +58,7 @@ src/
 ├── payments/
 ├── shipping/
 └── admin/
+```
 
 
 
