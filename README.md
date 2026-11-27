@@ -64,37 +64,3 @@ src/
 
 
 
-# Ma Kبرت - Backend API
-
-Backend system for a children's clothing subscription and rental platform, built with NestJS, Prisma, and PostgreSQL.
-
-## Project Diagrams
-
-### 1. Entity Relationship Diagram (ERD)
-
-The ERD illustrates the database entities, attributes, and relationships.
-
-![ERD Diagram](docs/erd.png)
-
-[View Editable ERD](docs/erd.drawio)
-
----
-
-### 2. Use Case Diagram
-
-The Use Case diagram illustrates the main system functionalities and interactions between customers and administrators.
-
-![Use Case Diagram](docs/use-case.png)
-
-[View Editable Use Case](docs/use-case.drawio)
-
----
-
-## Technology Stack
-
-- NestJS
-- TypeScript
-- PostgreSQL
-- Prisma ORM
-- REST API
-- JWT Authentication
