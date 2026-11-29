@@ -8,6 +8,8 @@ import {
   Min,
 } from 'class-validator';
 
+import type { Prisma } from '../../generated/prisma/client.js';
+
 export class CreateChildDto {
   @IsString()
   @IsNotEmpty()
@@ -22,5 +24,5 @@ export class CreateChildDto {
   height: number;
 
   @IsOptional()
-  stylePrefs?: Record<string, unknown>;
+stylePrefs?: Prisma.InputJsonValue;
 }

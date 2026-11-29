@@ -6,7 +6,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-
+import type { Prisma } from '../../generated/prisma/client.js';
 export class UpdateChildDto {
   @IsOptional()
   @IsString()
@@ -23,5 +23,4 @@ export class UpdateChildDto {
   height?: number;
 
   @IsOptional()
-  stylePrefs?: Record<string, unknown>;
-}
+stylePrefs?: Prisma.InputJsonValue;}

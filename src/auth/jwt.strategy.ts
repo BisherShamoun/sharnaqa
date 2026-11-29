@@ -12,8 +12,8 @@ import {
   ExtractJwt,
   Strategy,
 } from 'passport-jwt';
+import { PrismaService } from '../prisma/prismaService.js';
 
-import { PrismaService } from '../prisma/prisma.service.js';
 
 interface JwtPayload {
   sub: number;

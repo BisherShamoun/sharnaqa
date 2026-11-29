@@ -4,15 +4,12 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { createHash, randomBytes } from 'node:crypto';
-
-import { PrismaService } from '../prisma/prisma.service.js';
-
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { PrismaService } from '../prisma/prismaService.js';
 
 const REFRESH_TOKEN_DAYS = 7;
 

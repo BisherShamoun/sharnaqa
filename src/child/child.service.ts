@@ -2,10 +2,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-
-import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateChildDto } from './dto/create-child.dto.js';
 import { UpdateChildDto } from './dto/update-child.dto.js';
+import { PrismaService } from '../prisma/prismaService.js';
 
 @Injectable()
 export class ChildService {
