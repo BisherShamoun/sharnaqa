@@ -1,0 +1,6 @@
+export enum ReferenceType {
+  "SUBSCRIPTION"="SUBSCRIPTION",
+  "PURCHASE"= "PURCHASE",
+ " RENTAL"=" RENTAL",
+ " TRADE_IN"=" TRADE_IN"
+}

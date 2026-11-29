@@ -1,0 +1,6 @@
+export enum BoxStatus {
+  "PREPARING"= "PREPARING",
+  "SHIPPED"= "SHIPPED",
+  "DELIVERED"="DELIVERED",
+  "RETURNED"= "RETURNED"
+}
