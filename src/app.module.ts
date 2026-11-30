@@ -5,6 +5,11 @@ import {
 } from '@nestjs/config';
 
 import { PrismaModule } from './prisma/prisma.module.js';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { CacheModule } from '@nestjs/cache-manager';
+import { CatalogModule } from './modules/catalog/catalog.module.js';
+import { CleaningRecordModule } from './modules/cleaning/cleaning-record.module.js';
+export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './user/user.module.js';
@@ -22,6 +27,10 @@ export const {
     }),
 
     PrismaModule,
+    CatalogModule,
+    CleaningRecordModule,
+    CacheModule.register({ isGlobal: true, ttl: 10_000 }),
+  ],
 
     ObserveModule.forRoot({
       appKey: 'YOUR_APP_KEY',
