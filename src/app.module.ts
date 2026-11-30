@@ -9,6 +9,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './user/user.module.js';
 import { ChildModule } from './child/child.module.js';
+import { CleaningRecordModule } from './cleaning/cleaning-record.module.js';
 
 @Module({
   imports: [
@@ -17,7 +18,6 @@ import { ChildModule } from './child/child.module.js';
     }),
 
     PrismaModule,
-    CatalogModule,
     CleaningRecordModule,
     CacheModule.register({ isGlobal: true, ttl: 10_000 }),
 
