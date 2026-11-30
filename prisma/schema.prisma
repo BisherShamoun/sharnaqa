@@ -113,7 +113,21 @@ model User {
   tradeIns           TradeIn[]
   payments           Payment[]
   walletTransactions WalletTransaction[]
+sessions Session[]
+}
+model Session {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  tokenHash  String
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenHash])
 }
 
 model Child {

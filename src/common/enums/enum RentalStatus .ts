@@ -1,0 +1,7 @@
+export enum RentalStatus {
+  "PENDING"= "PENDING",
+  "ACTIVE"="ACTIVE",
+  "RETURNED"="RETURNED",
+  "OVERDUE"="OVERDUE",
+  "CANCELLED"="CANCELLED"
+}

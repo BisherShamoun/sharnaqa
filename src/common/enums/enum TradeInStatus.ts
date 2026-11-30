@@ -1,0 +1,6 @@
+export enum TradeInStatus {
+  "PENDING"= "PENDING",
+  "INSPECTING"=  "INSPECTING",
+  "APPROVED"=  "APPROVED",
+  "REJECTED"=  "REJECTED"
+}
