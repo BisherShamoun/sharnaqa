@@ -1,20 +1,37 @@
 import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
-import { PrismaModule } from './prisma/prisma.module.js';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import {
+  ConfigModule,
+} from '@nestjs/config';
 
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
+import { PrismaModule } from './prisma/prisma.module.js';
+
+import { AuthModule } from './auth/auth.module.js';
+import { UsersModule } from './user/user.module.js';
+import { ChildModule } from './child/child.module.js';
+
+export const {
+  ObserveModule,
+  ObserveInstrument,
+} = createObserveModule();
 
 @Module({
   imports: [
-    // Distributed tracing, auto-correlated logs, request/job metrics, error
-    // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
 
-    ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
-  ],
 
-  controllers: [],
-  providers: [],
+    ObserveModule.forRoot({
+      appKey: 'YOUR_APP_KEY',
+      appSecret: 'YOUR_APP_SECRET',
+      serviceId: 'sharnaqa',
+    }),
+
+    AuthModule,
+    UsersModule,
+    ChildModule,
+  ],
 })
 export class AppModule {}
