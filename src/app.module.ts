@@ -9,7 +9,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './user/user.module.js';
 import { ChildModule } from './child/child.module.js';
-import { CleaningRecordModule } from './cleaning/cleaning-record.module.js';
+import { CleaningRecordModule } from './modules/cleaning/cleaning-record.module.js';
 
 @Module({
   imports: [

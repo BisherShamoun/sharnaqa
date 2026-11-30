@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateClothingItemDto } from './dto/create-clothing-item.dto.js';
-import { PrismaService } from '../prisma/prismaService.js';
+import { PrismaService } from '../../prisma/prismaService.js';
 
 @Injectable()
 export class ClothingItemService {

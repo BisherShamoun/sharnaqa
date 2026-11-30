@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prismaService.js';
+import { PrismaService } from '../../prisma/prismaService.js';
 import { CreateCleaningRecordDto } from './dto/create-cleaning-record.dto.js';
 
 @Injectable()

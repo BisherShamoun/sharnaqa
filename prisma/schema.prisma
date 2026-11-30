@@ -151,6 +151,10 @@ model SubscriptionPlan {
   name         String  @unique
   monthlyPrice Decimal @db.Decimal(10, 2)
   itemsCount   Int
+  isActive     Boolean  @default(true)   // <- add this
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
 
   subscriptions Subscription[]
 

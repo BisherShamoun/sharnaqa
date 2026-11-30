@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateTradeInDto } from './dto/create-trade-in.dto.js';
-import { PrismaService } from '../prisma/prismaService.js';
+import { PrismaService } from '../../prisma/prismaService.js';
 @Injectable()
 export class TradeInService {
   constructor(private readonly prisma: PrismaService) {}
