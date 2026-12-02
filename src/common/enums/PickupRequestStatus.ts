@@ -1,0 +1,6 @@
+export enum PickupRequestStatus {
+  "PENDING"="PENDING",
+  "SCHEDULED"="SCHEDULED",
+  "COMPLETED"="COMPLETED",
+  "CANCELLED"="CANCELLED"
+}

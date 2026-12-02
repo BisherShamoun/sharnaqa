@@ -3,6 +3,7 @@ import { AppModule, ObserveInstrument } from './app.module.js';
 
 import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
+import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -18,6 +19,12 @@ async function bootstrap() {
   app.useGlobalFilters(
     new HttpExceptionFilter(),
   );
+  app.useGlobalPipes(
+  new ValidationPipe({
+    whitelist: true,
+    transform: true,
+  }),
+);
 
   await app.listen(process.env.PORT ?? 3000);
 }

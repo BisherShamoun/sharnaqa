@@ -12,7 +12,6 @@ datasource db {
   provider = "postgresql"
 }
 
-
 // ==================== ENUMS ====================
 
 enum Role {
@@ -80,8 +79,8 @@ enum RentalStatus {
 }
 
 enum WalletTransactionType {
-  CREDIT 
-  DEBIT  
+  CREDIT
+  DEBIT
 }
 
 enum ReferenceType {
@@ -91,13 +90,20 @@ enum ReferenceType {
   TRADE_IN
 }
 
+enum PickupRequestStatus {
+  PENDING
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
 // ==================== MODELS ====================
 
 model User {
   id            Int      @id @default(autoincrement())
   name          String
   email         String   @unique
-  password      String   
+  password      String
   phone         String   @unique
   address       String?
   walletBalance Decimal  @default(0.00)
@@ -113,16 +119,17 @@ model User {
   tradeIns           TradeIn[]
   payments           Payment[]
   walletTransactions WalletTransaction[]
-sessions Session[]
+  sessions           Session[]
 }
+
 model Session {
-  id         Int      @id @default(autoincrement())
-  userId     Int
-  tokenHash  String
-  expiresAt  DateTime
-  revokedAt  DateTime?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  tokenHash String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -135,8 +142,8 @@ model Child {
   userId     Int
   name       String
   birthDate  DateTime @db.Date
-  height     Float    
-  stylePrefs Json?    
+  height     Float
+  stylePrefs Json?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
@@ -147,17 +154,15 @@ model Child {
 }
 
 model SubscriptionPlan {
-  id           Int     @id @default(autoincrement())
-  name         String  @unique
-  monthlyPrice Decimal @db.Decimal(10, 2)
+  id           Int      @id @default(autoincrement())
+  name         String   @unique
+  monthlyPrice Decimal  @db.Decimal(10, 2)
   itemsCount   Int
-  isActive     Boolean  @default(true)   // <- add this
+  isActive     Boolean  @default(true) // <- add this
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-
   subscriptions Subscription[]
-
 }
 
 model Subscription {
@@ -182,6 +187,18 @@ model Subscription {
   @@index([childId])
 }
 
+model PickupRequest {
+  id        Int                 @id @default(autoincrement())
+  boxId     Int
+  status    PickupRequestStatus @default(PENDING)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  box ClothingBox @relation(fields: [boxId], references: [id], onDelete: Cascade)
+
+  @@index([boxId, status])
+}
+
 model ClothingBox {
   id             Int       @id @default(autoincrement())
   subscriptionId Int
@@ -192,10 +209,11 @@ model ClothingBox {
   updatedAt      DateTime  @updatedAt
 
   // Relations
-  subscription     Subscription   @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  pickupRequests   PickupRequest[]
+  subscription     Subscription    @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
   boxItems         BoxItem[]
-  exchangedFromBox SizeExchange[] @relation("OldBox")
-  exchangedToBox   SizeExchange[] @relation("NewBox")
+  exchangedFromBox SizeExchange[]  @relation("OldBox")
+  exchangedToBox   SizeExchange[]  @relation("NewBox")
 
   @@index([subscriptionId, status])
 }
@@ -209,14 +227,14 @@ model BoxItem {
   box          ClothingBox  @relation(fields: [boxId], references: [id], onDelete: Cascade)
   clothingItem ClothingItem @relation(fields: [clothingItemId], references: [id], onDelete: Restrict)
 
-  @@unique([boxId, clothingItemId]) 
+  @@unique([boxId, clothingItemId])
 }
 
 model SizeExchange {
   id             Int                @id @default(autoincrement())
   subscriptionId Int
   oldBoxId       Int
-  newBoxId       Int?              
+  newBoxId       Int?
   reason         String
   status         SizeExchangeStatus @default(PENDING)
   createdAt      DateTime           @default(now())
@@ -233,13 +251,13 @@ model SizeExchange {
 model ClothingItem {
   id              Int            @id @default(autoincrement())
   name            String
-  category        String         
-  size            String         
-  condition       String         
+  category        String
+  size            String
+  condition       String
   salePrice       Decimal        @db.Decimal(10, 2)
   rentPrice       Decimal        @db.Decimal(10, 2)
   status          ClothingStatus @default(AVAILABLE)
-  sourceTradeInId Int?           
+  sourceTradeInId Int?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
@@ -256,7 +274,7 @@ model ClothingItem {
 model CleaningRecord {
   id             Int            @id @default(autoincrement())
   clothingItemId Int
-  method         String       
+  method         String
   cleanedAt      DateTime       @default(now())
   status         CleaningStatus @default(COMPLETED)
 
@@ -277,7 +295,7 @@ model TradeIn {
 
   // Relations
   user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  clothingItems ClothingItem[] 
+  clothingItems ClothingItem[]
 
   @@index([userId, status])
 }
@@ -321,9 +339,9 @@ model Payment {
   id      Int           @id @default(autoincrement())
   userId  Int
   amount  Decimal       @db.Decimal(10, 2)
-  type    String        
-  refType ReferenceType 
-  refId   Int           
+  type    String
+  refType ReferenceType
+  refId   Int
   paidAt  DateTime      @default(now())
 
   // Relations
@@ -337,8 +355,8 @@ model WalletTransaction {
   id           Int                   @id @default(autoincrement())
   userId       Int
   amount       Decimal               @db.Decimal(10, 2)
-  type         WalletTransactionType 
-  refType      ReferenceType         
+  type         WalletTransactionType
+  refType      ReferenceType
   refId        Int
   transactedAt DateTime              @default(now())
 

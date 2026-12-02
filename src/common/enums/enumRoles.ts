@@ -1,4 +1,4 @@
 export enum enumRoles {
    ADMIN = "ADMIN" ,
-    PARENT = "  PARENT" ,
+    PARENT = "PARENT" ,
 }
