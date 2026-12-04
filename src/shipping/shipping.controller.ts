@@ -14,12 +14,10 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../common/guards/guards.roles.js';
 import { CurrentUser } from '../common/decoraters/user.decorater.js';
 
-@Controller('api/shipping')
+@Controller('shipping')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class ShippingController {
-  constructor(
-    private readonly shippingService: ShippingService,
-  ) {}
+  constructor(private readonly shippingService: ShippingService) {}
 
   @Get('boxes/:boxId')
   @Roles(enumRoles.PARENT)
@@ -27,19 +25,14 @@ export class ShippingController {
     @CurrentUser('userId') userId: number,
     @Param('boxId', ParseIntPipe) boxId: number,
   ) {
-    return this.shippingService.getBoxShippingStatus(
-      userId,
-      boxId,
-    );
+    return this.shippingService.getBoxShippingStatus(userId, boxId);
   }
 
   @Patch('boxes/:boxId/ship')
-@Roles(enumRoles.ADMIN)
-shipBox(
-  @Param('boxId', ParseIntPipe) boxId: number,
-) {
-  return this.shippingService.shipBox(boxId);
-}
+  @Roles(enumRoles.ADMIN)
+  shipBox(@Param('boxId', ParseIntPipe) boxId: number) {
+    return this.shippingService.shipBox(boxId);
+  }
 
   @Post('boxes/:boxId/request-pickup')
   @Roles(enumRoles.PARENT)
@@ -47,16 +40,12 @@ shipBox(
     @CurrentUser('userId') userId: number,
     @Param('boxId', ParseIntPipe) boxId: number,
   ) {
-    return this.shippingService.requestPickup(
-      userId,
-      boxId,
-    );
+    return this.shippingService.requestPickup(userId, boxId);
   }
 
   @Patch('boxes/:boxId/return')
-@Roles(enumRoles.ADMIN)
-returnBox(
-  @Param('boxId', ParseIntPipe) boxId: number,
-) {
-  return this.shippingService.returnBox(boxId);
-}}
+  @Roles(enumRoles.ADMIN)
+  returnBox(@Param('boxId', ParseIntPipe) boxId: number) {
+    return this.shippingService.returnBox(boxId);
+  }
+}

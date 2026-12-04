@@ -10,17 +10,7 @@ import { PurchasesController } from './purchases.controller.js';
 
 @Module({
   imports: [AuthModule, CreditsModule],
-  controllers: [
-    // SubscriptionsController,
-    BoxesController,
-    SizeExchangesController,
-    PurchasesController,
-  ],
-  providers: [
-    // SubscriptionsService,
-    BoxesService,
-    SizeExchangesService,
-    PurchasesService,
-  ],
+  controllers: [BoxesController, SizeExchangesController, PurchasesController],
+  providers: [BoxesService, SizeExchangesService, PurchasesService],
 })
 export class OrdersModule {}
