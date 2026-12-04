@@ -7,40 +7,56 @@ import * as bcrypt from 'bcrypt';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { PrismaService } from '../prisma/prismaService.js';
-
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { Inject } from '@nestjs/common';
+import type { Cache } from 'cache-manager';
 @Injectable()
 export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
+    @Inject(CACHE_MANAGER)
+  private readonly cacheManager: Cache,
   ) {}
 
   // GET CURRENT USER PROFILE
-  async getMe(userId: number) {
-    const user =
-      await this.prisma.user.findUnique({
-        where: { id: userId },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          phone: true,
-          address: true,
-          role: true,
-          walletBalance: true,
-          createdAt: true,
-          updatedAt: true,
-        },
-      });
+  // GET CURRENT USER PROFILE
+async getMe(userId: number) {
+  const cacheKey = `user-profile-${userId}`;
 
-    if (!user) {
-      throw new NotFoundException(
-        'User not found',
-      );
-    }
+  const cachedUser =await this.cacheManager.get(cacheKey);
 
-    return user;
+  if (cachedUser) {
+    return cachedUser;
   }
 
+  const user =
+    await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        address: true,
+        role: true,
+        walletBalance: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+  if (!user) {
+    throw new NotFoundException('User not found');
+  }
+
+  await this.cacheManager.set(
+    cacheKey,
+    user,
+    10_000,
+  );
+
+  return user;
+}
   // UPDATE CURRENT USER PROFILE
   async updateMe(
     userId: number,
@@ -85,7 +101,13 @@ export class UsersService {
           updatedAt: true,
         },
       });
+await this.cacheManager.del(
+  `user-profile-${userId}`,
+);
 
+await this.cacheManager.del(
+  `user-wallet-${userId}`,
+);
     return updatedUser;
   }
 
@@ -139,24 +161,38 @@ export class UsersService {
     };
   }
 
-  // GET CURRENT WALLET BALANCE
-  async getWalletBalance(userId: number) {
-    const user =
-      await this.prisma.user.findUnique({
-        where: { id: userId },
-        select: {
-          walletBalance: true,
-        },
-      });
+ // GET CURRENT WALLET BALANCE
+async getWalletBalance(userId: number) {
+  const cacheKey = `user-wallet-${userId}`;
 
-    if (!user) {
-      throw new NotFoundException(
-        'User not found',
-      );
-    }
+  const cachedBalance =
+    await this.cacheManager.get(cacheKey);
 
-    return {
-      walletBalance: user.walletBalance,
-    };
+  if (cachedBalance) {
+    return cachedBalance;
   }
-}
+
+  const user =
+    await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        walletBalance: true,
+      },
+    });
+
+  if (!user) {
+    throw new NotFoundException('User not found');
+  }
+
+  const result = {
+    walletBalance: user.walletBalance,
+  };
+
+  await this.cacheManager.set(
+    cacheKey,
+    result,
+    10_000,
+  );
+
+  return result;
+}}

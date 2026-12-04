@@ -1,42 +1,57 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import {Injectable,NotFoundException,} from '@nestjs/common';
 import { CreateChildDto } from './dto/create-child.dto.js';
 import { UpdateChildDto } from './dto/update-child.dto.js';
 import { PrismaService } from '../prisma/prismaService.js';
-
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { Inject } from '@nestjs/common';
+import type { Cache } from 'cache-manager';
 @Injectable()
 export class ChildService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly prisma: PrismaService, 
+    @Inject(CACHE_MANAGER)
+  private readonly cacheManager: Cache,
   ) {}
+private async invalidateChildrenCache(userId: number) {
+  await this.cacheManager.del(`children-${userId}`);
+}
+  async create(userId: number, dto: CreateChildDto) {
+  const child = await this.prisma.child.create({
+    data: {
+      userId,
+      name: dto.name,
+      birthDate: new Date(dto.birthDate),
+      height: dto.height,
+      stylePrefs: dto.stylePrefs,
+    },
+  });
 
-  async create(
-    userId: number,
-    dto: CreateChildDto,
-  ) {
-    return this.prisma.child.create({
-      data: {
-        userId,
-        name: dto.name,
-        birthDate: new Date(dto.birthDate),
-        height: dto.height,
-        stylePrefs: dto.stylePrefs,
-      },
-    });
+  await this.invalidateChildrenCache(userId);
+
+  return child;
+}
+ async findAll(userId: number) {
+  const cacheKey = `children-${userId}`;
+
+  const cachedChildren = await this.cacheManager.get(cacheKey);
+
+  if (cachedChildren !== undefined && cachedChildren !== null) {
+    return cachedChildren;
   }
 
-  async findAll(userId: number) {
-    return this.prisma.child.findMany({
-      where: {
-        userId,
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
-  }
+  const children = await this.prisma.child.findMany({
+    where: {
+      userId,
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+
+  await this.cacheManager.set(cacheKey, children, 10_000);
+
+  return children;
+}
 
   async findOne(
     userId: number,
@@ -59,51 +74,50 @@ export class ChildService {
     return child;
   }
 
-  async update(
-    userId: number,
-    childId: number,
-    dto: UpdateChildDto,
-  ) {
-    await this.findOne(userId, childId);
+ async update(
+  userId: number,
+  childId: number,
+  dto: UpdateChildDto,
+) {
+  await this.findOne(userId, childId);
 
-    return this.prisma.child.update({
-      where: {
-        id: childId,
-      },
-      data: {
-        ...(dto.name !== undefined && {
-          name: dto.name,
-        }),
+  const updatedChild = await this.prisma.child.update({
+    where: {
+      id: childId,
+    },
+    data: {
+      ...(dto.name !== undefined && {
+        name: dto.name,
+      }),
+      ...(dto.birthDate !== undefined && {
+        birthDate: new Date(dto.birthDate),
+      }),
+      ...(dto.height !== undefined && {
+        height: dto.height,
+      }),
+      ...(dto.stylePrefs !== undefined && {
+        stylePrefs: dto.stylePrefs,
+      }),
+    },
+  });
 
-        ...(dto.birthDate !== undefined && {
-          birthDate: new Date(dto.birthDate),
-        }),
+  await this.invalidateChildrenCache(userId);
 
-        ...(dto.height !== undefined && {
-          height: dto.height,
-        }),
+  return updatedChild;
+}
+  async remove(userId: number, childId: number) {
+  await this.findOne(userId, childId);
 
-        ...(dto.stylePrefs !== undefined && {
-          stylePrefs: dto.stylePrefs,
-        }),
-      },
-    });
-  }
+  await this.prisma.child.delete({
+    where: {
+      id: childId,
+    },
+  });
 
-  async remove(
-    userId: number,
-    childId: number,
-  ) {
-    await this.findOne(userId, childId);
+  await this.invalidateChildrenCache(userId);
 
-    await this.prisma.child.delete({
-      where: {
-        id: childId,
-      },
-    });
-
-    return {
-      message: 'Child deleted successfully',
-    };
-  }
+  return {
+    message: 'Child deleted successfully',
+  };
+}
 }

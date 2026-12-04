@@ -76,19 +76,12 @@ export class AuthService {
       );
     }
 
-    const email = dto.email
-      .trim()
-      .toLowerCase();
-
+    const email = dto.email.trim().toLowerCase();
     const phone = dto.phone.trim();
 
-    const existingUser =
-      await this.prisma.user.findFirst({
+    const existingUser =await this.prisma.user.findFirst({
         where: {
-          OR: [
-            { email },
-            { phone },
-          ],
+          OR: [ { email },{ phone },],
         },
       });
 
@@ -106,26 +99,13 @@ export class AuthService {
       }
     }
 
-    const hashedPassword =
-      await bcrypt.hash(
-        dto.password,
-        12,
-      );
+    const hashedPassword =await bcrypt.hash(dto.password,12,);
 
-    const refreshToken =
-      this.generateRefreshToken();
-
-    const tokenHash =
-      this.hashRefreshToken(
-        refreshToken,
-      );
-
-    const expiresAt =
-      this.getRefreshExpiry();
-
+    const refreshToken =this.generateRefreshToken();
+    const tokenHash =this.hashRefreshToken(refreshToken,);
+    const expiresAt =this.getRefreshExpiry();
     try {
-      const result =
-        await this.prisma.$transaction(
+      const result =await this.prisma.$transaction(
           async (tx) => {
             const user =
               await tx.user.create({
@@ -137,15 +117,11 @@ export class AuthService {
                   address:
                     dto.address?.trim() ||
                     null,
-
-                  // Public registration
-                  // always creates PARENT
                   role: 'PARENT',
                 },
               });
 
-            const session =
-              await tx.session.create({
+            const session =await tx.session.create({
                 data: {
                   userId: user.id,
                   tokenHash,
@@ -160,11 +136,8 @@ export class AuthService {
           },
         );
 
-      const accessToken =
-        await this.generateAccessToken(
-          result.user.id,
-          result.session.id,
-        );
+      const accessToken =await this.generateAccessToken(
+          result.user.id,result.session.id,);
 
       return {
         user: {
@@ -181,9 +154,7 @@ export class AuthService {
       };
     } catch (error) {
       if (
-        this.isUniqueConstraintError(
-          error,
-        )
+        this.isUniqueConstraintError(error,)
       ) {
         throw new ConflictException(
           'Email or phone is already in use',
@@ -199,45 +170,28 @@ export class AuthService {
   // =========================
 
   async login(dto: LoginDto) {
-    const rawIdentifier =
-      dto.identifier.trim();
+    const rawIdentifier =dto.identifier.trim();
 
-    const identifier =
-      rawIdentifier.toLowerCase();
+    const identifier =rawIdentifier.toLowerCase();
 
-    const user =
-      await this.prisma.user.findFirst({
+    const user =await this.prisma.user.findFirst({
         where: {
-          OR: [
-            {
-              email: identifier,
-            },
-            {
-              phone: rawIdentifier,
-            },
-          ],
+          OR: [{email: identifier,},
+            {phone: rawIdentifier,},],
         },
       });
 
     if (
-      !user ||
-      !(await bcrypt.compare(
-        dto.password,
-        user.password,
-      ))
+      !user ||!(await bcrypt.compare(dto.password,user.password,))
     ) {
       throw new UnauthorizedException(
         'Invalid credentials',
       );
     }
 
-    const refreshToken =
-      this.generateRefreshToken();
+    const refreshToken =this.generateRefreshToken();
 
-    const tokenHash =
-      this.hashRefreshToken(
-        refreshToken,
-      );
+    const tokenHash =this.hashRefreshToken(refreshToken,);
 
     const session =
       await this.prisma.session.create({
@@ -249,12 +203,7 @@ export class AuthService {
         },
       });
 
-    const accessToken =
-      await this.generateAccessToken(
-        user.id,
-        session.id,
-      );
-
+    const accessToken =await this.generateAccessToken(user.id,session.id,);
     return {
       user: {
         id: user.id,
@@ -274,14 +223,8 @@ export class AuthService {
   // REFRESH TOKEN
   // =========================
 
-  async refresh(
-    refreshToken: string,
-  ) {
-    const oldHash =
-      this.hashRefreshToken(
-        refreshToken,
-      );
-
+  async refresh(refreshToken: string,) {
+    const oldHash =this.hashRefreshToken(refreshToken,);
     const now = new Date();
 
     const session =

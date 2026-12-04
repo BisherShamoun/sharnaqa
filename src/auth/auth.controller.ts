@@ -7,24 +7,15 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-
 import type { Request } from 'express';
-
-import {
-  Throttle,
-  ThrottlerGuard,
-} from '@nestjs/throttler';
-
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
-
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { AuthenticatedUser } from './jwt.strategy.js';
-type AuthenticatedRequest = Request & {
-  user: AuthenticatedUser;
-};
+import { CurrentUser } from '../common/decoraters/user.decorater.js';
 
 @Controller('auth')
 export class AuthController {
@@ -38,12 +29,11 @@ export class AuthController {
   }
 
   @Post('login')
-  @HttpCode(HttpStatus.OK)
-  @UseGuards(ThrottlerGuard)
-  @Throttle({ default: { limit: 5, ttl: 60000 } })
-  login(@Body() dto: LoginDto) {
-    return this.authService.login(dto);
-  }
+@HttpCode(HttpStatus.OK)
+@Throttle({ default: { limit: 5, ttl: 60000 } })
+login(@Body() dto: LoginDto) {
+  return this.authService.login(dto);
+}
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
@@ -56,19 +46,18 @@ export class AuthController {
   @Post('logout-all')
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
-  logoutAll(@Req() request: AuthenticatedRequest) {
+  logoutAll(@CurrentUser('userId') userId: number) {
     return this.authService.logoutAll(
-      request.user.userId,
-    );
+      userId    );
   }
 
   @Post('logout-others')
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
-  logoutOthers(@Req() request: AuthenticatedRequest) {
+  logoutOthers(@CurrentUser('userId') userId: number,
+  @CurrentUser('sessionId') sessionId: number,) {
     return this.authService.logoutOthers(
-      request.user.userId,
-      request.user.sessionId,
-    );
+    userId,
+    sessionId    );
   }
 }

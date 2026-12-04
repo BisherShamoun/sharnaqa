@@ -112,6 +112,13 @@ enum PurchaseStatus {
   CANCELLED
 }
 
+enum PickupRequestStatus {
+  PENDING
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
 // ==================== MODELS ====================
 
 model User {
@@ -202,6 +209,18 @@ model Subscription {
   @@index([childId])
 }
 
+model PickupRequest {
+  id        Int                 @id @default(autoincrement())
+  boxId     Int
+  status    PickupRequestStatus @default(PENDING)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  box ClothingBox @relation(fields: [boxId], references: [id], onDelete: Cascade)
+
+  @@index([boxId, status])
+}
+
 model ClothingBox {
   id             Int       @id @default(autoincrement())
   subscriptionId Int
@@ -212,10 +231,11 @@ model ClothingBox {
   updatedAt      DateTime  @updatedAt
 
   // Relations
-  subscription     Subscription   @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  pickupRequests   PickupRequest[]
+  subscription     Subscription    @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
   boxItems         BoxItem[]
-  exchangedFromBox SizeExchange[] @relation("OldBox")
-  exchangedToBox   SizeExchange[] @relation("NewBox")
+  exchangedFromBox SizeExchange[]  @relation("OldBox")
+  exchangedToBox   SizeExchange[]  @relation("NewBox")
 
   @@index([subscriptionId, status])
 }
