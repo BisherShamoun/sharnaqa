@@ -1,19 +1,44 @@
-import { IsString, IsInt, IsNumber } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+  IsInt,
+} from 'class-validator';
+import { ClothingStatus } from '../../../generated/prisma/enums.js';
+
 export class CreateClothingItemDto {
   @IsString()
   name: string;
+
   @IsString()
   category: string;
+
   @IsString()
   size: string;
+
   @IsString()
   condition: string;
-  @IsNumber()
+
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
   salePrice: number;
-  @IsNumber()
+
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
   rentPrice: number;
-  @IsString()
-  status: string;
+
+  @IsOptional()
+  @IsEnum(ClothingStatus)
+  status?: ClothingStatus;
+
+  @IsOptional()
+  @Type(() => Number)
   @IsInt()
-  sourceTradeInId: number;
+  @Min(1)
+  sourceTradeInId?: number;
 }

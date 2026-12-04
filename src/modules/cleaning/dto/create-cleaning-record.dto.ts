@@ -1,12 +1,29 @@
-import { IsString, IsInt, IsNumber, IsDate } from 'class-validator';
 import { Type } from 'class-transformer';
+import {
+  IsDate,
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsString,
+  Min,
+} from 'class-validator';
+import { CleaningStatus } from '../../../generated/prisma/enums.js';
+
 export class CreateCleaningRecordDto {
-  @IsInt() 
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
   clothingItemId: number;
+
   @IsString()
   method: string;
+
+  @IsOptional()
+  @Type(() => Date)
   @IsDate()
-  cleanedAt: Date;
-  @IsString()
-  status: string;
+  cleanedAt?: Date;
+
+  @IsOptional()
+  @IsEnum(CleaningStatus)
+  status?: CleaningStatus;
 }

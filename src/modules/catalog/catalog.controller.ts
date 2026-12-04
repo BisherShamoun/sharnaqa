@@ -13,6 +13,10 @@ import {
 import { CatalogService } from './catalog.service.js';
 import { CreatePlanDto, UpdatePlanDto } from './dto/plan.dto.js';
 import { BrowseItemsDto } from '../clothing-item/dto/browse-items.dto.js';
+import { JwtAuthGuard } from '../../auth/jwt-auth.guard.js';
+import { RolesGuard } from '../../common/guards/guards.roles.js';
+import { Roles } from '../../common/decoraters/Roles.decorater.js';
+import { UserRole } from '../../common/enums/index.js';
 
 @Controller('catalog')
 export class CatalogController {
@@ -31,15 +35,15 @@ export class CatalogController {
 
   // admin
   @Post('plans')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(UserRole.ADMIN)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   createPlan(@Body() dto: CreatePlanDto) {
     return this.service.createPlan(dto);
   }
 
   @Patch('plans/:id')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(UserRole.ADMIN)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   updatePlan(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdatePlanDto,
@@ -48,8 +52,8 @@ export class CatalogController {
   }
 
   @Delete('plans/:id')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(UserRole.ADMIN)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   deactivate(@Param('id', ParseIntPipe) id: number) {
     return this.service.deactivatePlan(id);
   }
